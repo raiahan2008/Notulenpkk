@@ -1,5 +1,9 @@
 import { DUMMY_ARCHIVE_NOTULEN } from '../data/dummyNotulen';
-import { NotulenData, NotulenDraftState } from '../types/notulen';
+import {
+  KehadiranAlamat,
+  NotulenData,
+  NotulenDraftState,
+} from '../types/notulen';
 import { getTodayIsoDate } from './dateUtils';
 
 const KEYS = {
@@ -8,6 +12,7 @@ const KEYS = {
   DRAFT: 'pkk_gtsi09_draft_v1',
   PIN_AUTH: 'pkk_gtsi09_pin_auth_v1',
   KETUA_NAME: 'pkk_gtsi09_ketua_name_v1',
+  DEFAULT_ALAMAT: 'pkk_gtsi09_default_alamat_v1',
 } as const;
 
 export const DEFAULT_PIN = '0909';
@@ -33,6 +38,22 @@ function safeSetItem(key: string, value: string): void {
   }
 }
 
+function normalizeNotulen(raw: Partial<NotulenData>): NotulenData {
+  const base = createEmptyNotulen();
+  const fotos = Array.isArray(raw.fotos)
+    ? Array.from({ length: 5 }, (_, i) => raw.fotos?.[i] || null)
+    : [null, null, null, null, null];
+
+  return {
+    ...base,
+    ...raw,
+    kehadiran: Array.isArray(raw.kehadiran) ? raw.kehadiran : [],
+    hasilPertemuan: Array.isArray(raw.hasilPertemuan) ? raw.hasilPertemuan : [],
+    laporanLaporan: Array.isArray(raw.laporanLaporan) ? raw.laporanLaporan : [],
+    fotos,
+  };
+}
+
 export function createEmptyNotulen(): NotulenData {
   const savedKetua = getSavedKetuaName();
   const now = new Date().toISOString();
@@ -43,6 +64,7 @@ export function createEmptyNotulen(): NotulenData {
     waktuMulai: '15:30',
     sampaiSelesai: true,
     waktuSelesai: '',
+    kehadiran: [],
     pembukaan: DEFAULT_PEMBUKAAN,
     marsPkkTerlaksana: true,
     marsPkkCatatan: '',
@@ -74,7 +96,7 @@ export function getArchives(): NotulenData[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return sortArchivesNewestFirst(parsed);
+    return sortArchivesNewestFirst(parsed.map(normalizeNotulen));
   } catch {
     return [];
   }
@@ -92,7 +114,7 @@ export function saveArchive(notulen: NotulenData): NotulenData[] {
   const current = getArchives();
   const now = new Date().toISOString();
   const itemToSave: NotulenData = {
-    ...notulen,
+    ...normalizeNotulen(notulen),
     updatedAt: now,
     createdAt: notulen.createdAt || now,
   };
@@ -123,13 +145,9 @@ export function getDraft(): NotulenDraftState | null {
     if (!raw) return null;
     const parsed = JSON.parse(raw) as NotulenDraftState;
     if (!parsed || !parsed.data) return null;
-    // Normalize 5-slot fotos array
-    const fotos = Array.isArray(parsed.data.fotos)
-      ? Array.from({ length: 5 }, (_, i) => parsed.data.fotos[i] || null)
-      : [null, null, null, null, null];
     return {
-      step: Math.min(4, Math.max(1, Number(parsed.step) || 1)),
-      data: { ...createEmptyNotulen(), ...parsed.data, fotos },
+      step: Math.min(5, Math.max(1, Number(parsed.step) || 1)),
+      data: normalizeNotulen(parsed.data),
     };
   } catch {
     return null;
@@ -182,6 +200,31 @@ export function getSavedKetuaName(): string {
 export function saveKetuaName(name: string): void {
   try {
     localStorage.setItem(KEYS.KETUA_NAME, name);
+  } catch {
+    // non-fatal
+  }
+}
+
+export function getSavedDefaultAlamat(): KehadiranAlamat {
+  const empty: KehadiranAlamat = {
+    desaKel: '',
+    rt: '',
+    rw: '',
+    kecamatan: '',
+    kabupaten: '',
+  };
+  try {
+    const raw = localStorage.getItem(KEYS.DEFAULT_ALAMAT);
+    if (!raw) return empty;
+    return { ...empty, ...JSON.parse(raw) };
+  } catch {
+    return empty;
+  }
+}
+
+export function saveDefaultAlamat(alamat: KehadiranAlamat): void {
+  try {
+    localStorage.setItem(KEYS.DEFAULT_ALAMAT, JSON.stringify(alamat));
   } catch {
     // non-fatal
   }

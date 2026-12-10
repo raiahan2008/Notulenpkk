@@ -9,6 +9,7 @@ import {
   LockOpen,
   Play,
   Trash2,
+  Users,
 } from 'lucide-react';
 import { NotulenData, NotulenDraftState } from '../types/notulen';
 import {
@@ -116,7 +117,7 @@ export function HomeView({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="inline-block px-2.5 py-0.5 rounded-full bg-terracotta text-white text-xs font-bold uppercase tracking-wide mb-2">
-                  Draf Tersimpan • Langkah {draft.step}/4
+                  Draf Tersimpan • Langkah {draft.step}/5
                 </span>
                 <h2 className="text-base sm:text-lg font-bold text-charcoal">
                   Lanjutkan draf rapat terakhir?
@@ -227,6 +228,10 @@ export function HomeView({
 
                             {/* Metadata pills */}
                             <div className="flex flex-wrap gap-2 text-xs font-medium text-charcoal-muted">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cream border border-surface-border">
+                                <Users className="w-3.5 h-3.5 text-sage" />
+                                <span>{item.kehadiran?.length || 0} Hadir</span>
+                              </span>
                               <span className="px-2.5 py-1 rounded-lg bg-cream border border-surface-border">
                                 {item.hasilPertemuan.length} Hasil Rapat
                               </span>

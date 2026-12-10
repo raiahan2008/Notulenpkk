@@ -4,12 +4,14 @@ import { Step1Info } from './steps/Step1Info';
 import { Step2Opening } from './steps/Step2Opening';
 import { Step3Core } from './steps/Step3Core';
 import { Step4Photos } from './steps/Step4Photos';
+import { StepAttendance } from './steps/StepAttendance';
 
 const STEPS = [
   { num: 1, short: 'Kegiatan', title: 'Informasi Kegiatan & Waktu' },
-  { num: 2, short: 'Pembukaan', title: 'Susunan Acara Awal (Poin 1–4)' },
-  { num: 3, short: 'Inti Rapat', title: 'Inti Rapat & Penutup (Poin 5–7)' },
-  { num: 4, short: 'Foto', title: 'Dokumentasi Foto (Poin 8)' },
+  { num: 2, short: 'Hadir', title: 'Daftar Kehadiran Peserta' },
+  { num: 3, short: 'Acara', title: 'Susunan Acara Awal (Poin 1–4)' },
+  { num: 4, short: 'Inti', title: 'Inti Rapat & Penutup (Poin 5–7)' },
+  { num: 5, short: 'Foto', title: 'Dokumentasi Foto (Poin 8)' },
 ] as const;
 
 interface WizardViewProps {
@@ -35,10 +37,12 @@ export function WizardView({
 
   const handleNext = () => {
     if (step === 1 && !data.kegiatan.trim()) {
-      onNotifyError('Mohon isi Nama Kegiatan atau pilih salah satu pilihan cepat.');
+      onNotifyError(
+        'Mohon isi Nama Kegiatan atau pilih salah satu pilihan cepat.'
+      );
       return;
     }
-    if (step < 4) {
+    if (step < STEPS.length) {
       onChangeStep(step + 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
@@ -76,9 +80,9 @@ export function WizardView({
             </div>
           </div>
 
-          {/* 4-Step Progress Stepper */}
+          {/* 5-Step Progress Stepper */}
           <nav aria-label="Tahapan Pengisian Notulen">
-            <ol className="grid grid-cols-4 gap-1.5 sm:gap-2">
+            <ol className="grid grid-cols-5 gap-1 sm:gap-2">
               {STEPS.map((item) => {
                 const isActive = item.num === step;
                 const isCompleted = item.num < step;
@@ -127,7 +131,7 @@ export function WizardView({
       <main className="max-w-2xl mx-auto px-4 sm:px-6 pt-5">
         <div className="mb-4">
           <p className="text-xs font-bold uppercase tracking-wider text-terracotta">
-            Langkah {step} dari 4
+            Langkah {step} dari {STEPS.length}
           </p>
           <h1 className="text-xl sm:text-2xl font-extrabold text-charcoal mt-0.5">
             {currentMeta.title}
@@ -135,9 +139,10 @@ export function WizardView({
         </div>
 
         {step === 1 && <Step1Info data={data} onChange={onChangeData} />}
-        {step === 2 && <Step2Opening data={data} onChange={onChangeData} />}
-        {step === 3 && <Step3Core data={data} onChange={onChangeData} />}
-        {step === 4 && (
+        {step === 2 && <StepAttendance data={data} onChange={onChangeData} />}
+        {step === 3 && <Step2Opening data={data} onChange={onChangeData} />}
+        {step === 4 && <Step3Core data={data} onChange={onChangeData} />}
+        {step === 5 && (
           <Step4Photos
             data={data}
             onChange={onChangeData}
@@ -163,7 +168,7 @@ export function WizardView({
             onClick={handleNext}
             className="flex-1 min-h-[50px] px-5 rounded-xl bg-sage hover:bg-sage-dark text-white font-bold text-base shadow-md transition-colors flex items-center justify-center gap-2"
           >
-            {step < 4 ? (
+            {step < STEPS.length ? (
               <>
                 <span>Lanjut</span>
                 <ArrowRight className="w-5 h-5" />

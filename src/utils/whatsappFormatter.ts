@@ -1,4 +1,4 @@
-import { NotulenData } from '../types/notulen';
+import { formatAlamatKehadiran, NotulenData } from '../types/notulen';
 import { formatTanggalIndonesia, formatWaktuRapat } from './dateUtils';
 
 export function generateWhatsAppSummary(notulen: NotulenData): string {
@@ -11,7 +11,18 @@ export function generateWhatsAppSummary(notulen: NotulenData): string {
   lines.push(
     `*Pukul:* ${formatWaktuRapat(notulen.waktuMulai, notulen.sampaiSelesai, notulen.waktuSelesai)}`
   );
+  lines.push(`*Kehadiran:* ${notulen.kehadiran?.length || 0} Peserta`);
   lines.push('');
+
+  if (notulen.kehadiran && notulen.kehadiran.length > 0) {
+    lines.push(`*Daftar Kehadiran (${notulen.kehadiran.length} Orang)*`);
+    notulen.kehadiran.forEach((peserta, idx) => {
+      lines.push(
+        `${idx + 1}. ${peserta.nama} — ${formatAlamatKehadiran(peserta)}`
+      );
+    });
+    lines.push('');
+  }
 
   lines.push('*1. Pembukaan*');
   lines.push(notulen.pembukaan?.trim() || '-');

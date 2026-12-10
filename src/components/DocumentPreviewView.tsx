@@ -4,7 +4,7 @@ import {
   Printer,
   Share2,
 } from 'lucide-react';
-import { NotulenData } from '../types/notulen';
+import { formatAlamatKehadiran, NotulenData } from '../types/notulen';
 import { formatTanggalIndonesia, formatWaktuRapat } from '../utils/dateUtils';
 import {
   buildWhatsAppUrl,
@@ -165,9 +165,60 @@ export function DocumentPreviewView({
                     )}
                   </td>
                 </tr>
+                <tr>
+                  <td className="font-semibold py-1 align-top">Kehadiran</td>
+                  <td className="py-1 align-top">:</td>
+                  <td className="py-1">
+                    {notulen.kehadiran?.length || 0} Peserta
+                  </td>
+                </tr>
               </tbody>
             </table>
           </section>
+
+          {/* Daftar Kehadiran Peserta */}
+          {notulen.kehadiran && notulen.kehadiran.length > 0 && (
+            <section className="mb-6">
+              <h2 className="font-bold text-base text-charcoal mb-2">
+                Daftar Kehadiran Peserta ({notulen.kehadiran.length} Orang)
+              </h2>
+              <div className="overflow-x-auto border border-surface-border rounded-xl print:rounded-none">
+                <table className="w-full text-left text-xs sm:text-sm border-collapse">
+                  <thead>
+                    <tr className="bg-sage-light/80 print:bg-gray-100 text-charcoal border-b border-surface-border">
+                      <th className="py-2 px-3 font-bold w-10 text-center border-r border-surface-border">
+                        No
+                      </th>
+                      <th className="py-2 px-3 font-bold border-r border-surface-border">
+                        Nama
+                      </th>
+                      <th className="py-2 px-3 font-bold">
+                        Alamat (Desa/Kel, RT/RW, Kec, Kab)
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {notulen.kehadiran.map((peserta, idx) => (
+                      <tr
+                        key={peserta.id}
+                        className="print-avoid-break border-b last:border-b-0 border-surface-border"
+                      >
+                        <td className="py-2 px-3 text-center align-top border-r border-surface-border font-semibold">
+                          {idx + 1}
+                        </td>
+                        <td className="py-2 px-3 align-top border-r border-surface-border font-semibold">
+                          {peserta.nama}
+                        </td>
+                        <td className="py-2 px-3 align-top text-charcoal-muted print:text-charcoal">
+                          {formatAlamatKehadiran(peserta)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
 
           {/* Susunan Acara & Isi Notulen (Poin 1 - 7) */}
           <div className="space-y-5 text-[15px] leading-relaxed">
